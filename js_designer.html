@@ -1,0 +1,288 @@
+<script>
+  // ==========================================
+  // CANVA-STYLE P.10 DESIGNER (FABRIC.JS + OFFICIAL THPOST LOGO + E-SIGNATURE)
+  // ==========================================
+  window.p10CanvasInstance = null;
+  let savedTemplateJson = null;
+
+  function initP10Canvas() {
+    if (typeof fabric === 'undefined') {
+      console.error("Fabric.js is not loaded in index.html <head>");
+      return null;
+    }
+    if (window.p10CanvasInstance) {
+      window.p10CanvasInstance.calcOffset();
+      return window.p10CanvasInstance;
+    }
+
+    const cvs = new fabric.Canvas('p10Canvas', {
+      backgroundColor: '#ffffff',
+      preserveObjectStacking: true
+    });
+    window.p10CanvasInstance = cvs;
+
+    callGasBackend("getCanvasTemplate", {}, tpl => {
+      if (tpl && tpl.objects && tpl.objects.length > 0) {
+        savedTemplateJson = tpl;
+        cvs.loadFromJSON(tpl, () => {
+          cvs.renderAll();
+          cvs.calcOffset();
+        });
+      } else {
+        loadDefaultP10Template();
+      }
+    }, () => {
+      loadDefaultP10Template();
+    });
+
+    return cvs;
+  }
+
+  function loadOfficialLogoImageOntoCanvas(cvs, left, top, targetHeight, callback) {
+    const logoSrc = window.THPOST_LOGO_SAFE_URI || OFFICIAL_THPOST_PNG_URL;
+    fabric.Image.fromURL(logoSrc, function(img) {
+      if (img && img.width) {
+        img.scaleToHeight(targetHeight || 62);
+        img.set({ left: left, top: top });
+        cvs.add(img);
+      }
+      if (callback) callback(img);
+    }, { crossOrigin: 'anonymous' });
+  }
+
+  function addCanvasLogo() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    loadOfficialLogoImageOntoCanvas(cvs, 45, 24, 62, (img) => {
+      if (img) cvs.setActiveObject(img);
+      cvs.renderAll();
+    });
+  }
+
+  function loadDefaultP10Template() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    cvs.clear();
+    cvs.setBackgroundColor('#ffffff', cvs.renderAll.bind(cvs));
+
+    loadOfficialLogoImageOntoCanvas(cvs, 45, 22, 64, () => {
+      const title = new fabric.IText('ใบส่งของ / ใบยืม-คืนครุภัณฑ์ (พ.10)', {
+        left: 165, top: 34, fontFamily: 'Sarabun', fontSize: 18, fontWeight: 'bold', fill: '#0f172a'
+      });
+      const subTitle = new fabric.IText('ฝ่ายบริการธุรกิจไปรษณีย์และโลจิสติกส์ บริษัท ไปรษณีย์ไทย จำกัด', {
+        left: 165, top: 58, fontFamily: 'Sarabun', fontSize: 12, fill: '#475569'
+      });
+
+      const docMeta = new fabric.IText(
+        'เลขที่เอกสาร: {{docNo}}                    วันที่ออกเอกสาร: {{date}}\nประเภทรายการ: {{type}}                    กำหนดส่งคืน: {{dueDate}}\nผู้รับ / หน่วยงานปลายทาง: {{toAgency}}',
+        { left: 45, top: 102, fontFamily: 'Sarabun', fontSize: 13, fill: '#1e293b', lineHeight: 1.55 }
+      );
+
+      const dividerTop = new fabric.Line([45, 178, 550, 178], { stroke: '#ed1c24', strokeWidth: 2 });
+
+      const tableBox = new fabric.Rect({
+        left: 45, top: 192, width: 505, height: 420,
+        fill: 'transparent', stroke: '#cbd5e1', strokeWidth: 1
+      });
+
+      const tableContent = new fabric.IText('รายการครุภัณฑ์ที่ส่งมอบ / ยืมใช้งาน:\n\n{{itemsTable}}', {
+        left: 58, top: 205, fontFamily: 'Sarabun', fontSize: 13, fill: '#0f172a', lineHeight: 1.65
+      });
+
+      const senderSigPlaceholder = new fabric.IText('{{senderSignature}}', {
+        left: 95, top: 655, fontFamily: 'Sarabun', fontSize: 12, fill: '#94a3b8'
+      });
+
+      const receiverSigPlaceholder = new fabric.IText('{{receiverSignature}}', {
+        left: 365, top: 655, fontFamily: 'Sarabun', fontSize: 12, fill: '#ed1c24', fontWeight: 'bold'
+      });
+
+      const signLines = new fabric.IText(
+        'ลงชื่อ................................................ผู้ส่ง                    ลงชื่อ................................................ผู้รับสิ่งของ\n        ({{senderName}})                                                    ({{toAgency}})',
+        { left: 55, top: 710, fontFamily: 'Sarabun', fontSize: 12, fill: '#1e293b', lineHeight: 1.6 }
+      );
+
+      cvs.add(title, subTitle, docMeta, dividerTop, tableBox, tableContent, senderSigPlaceholder, receiverSigPlaceholder, signLines);
+      cvs.renderAll();
+      savedTemplateJson = cvs.toJSON();
+    });
+  }
+
+  function resetDefaultCanvasTemplate() {
+    if (!confirm('ต้องการรีเซ็ตหน้ากระดาษกลับเป็นฟอร์มมาตรฐานไปรษณีย์ไทยใช่หรือไม่?')) return;
+    loadDefaultP10Template();
+  }
+
+  function addCanvasText() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    const text = new fabric.IText('คลิกสองครั้งเพื่อพิมพ์ข้อความ', {
+      left: 100, top: 250, fontFamily: 'Sarabun', fontSize: 14, fill: '#0f172a'
+    });
+    cvs.add(text);
+    cvs.setActiveObject(text);
+  }
+
+  function addCanvasLine() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    const line = new fabric.Line([45, 300, 550, 300], { stroke: '#0f172a', strokeWidth: 1.2 });
+    cvs.add(line);
+    cvs.setActiveObject(line);
+  }
+
+  function addCanvasBox() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    const rect = new fabric.Rect({
+      left: 45, top: 320, width: 505, height: 120,
+      fill: 'transparent', stroke: '#0f172a', strokeWidth: 1
+    });
+    cvs.add(rect);
+    cvs.setActiveObject(rect);
+  }
+
+  function insertPlaceholderTag(tag) {
+    const cvs = window.p10CanvasInstance;
+    if (!tag || !cvs) return;
+    const text = new fabric.IText(tag, {
+      left: 140, top: 240, fontFamily: 'Sarabun', fontSize: 13, fontWeight: 'bold', fill: '#ed1c24'
+    });
+    cvs.add(text);
+    cvs.setActiveObject(text);
+    document.getElementById('placeholderSelector').value = '';
+  }
+
+  function deleteSelectedCanvasObject() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    const active = cvs.getActiveObject();
+    if (active) cvs.remove(active);
+    else alert('กรุณาคลิกเลือกวัตถุบนหน้ากระดาษก่อนกดลบ');
+  }
+
+  function saveP10CanvasTemplate() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    cvs.setZoom(1);
+    showSpinner(true, 'กำลังบันทึกเทมเพลตหลักลงฐานข้อมูล...');
+    const json = cvs.toJSON();
+    savedTemplateJson = json;
+    callGasBackend("saveCanvasTemplate", { templateJson: json }, () => {
+      showSpinner(false);
+      alert('บันทึกเทมเพลตใบ พ.10 เรียบร้อยแล้ว');
+    }, err => {
+      showSpinner(false);
+      alert(err.message || String(err));
+    });
+  }
+
+  function previewP10OnCanvas(docNo) {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+
+    if (!docNo) {
+      if (savedTemplateJson) cvs.loadFromJSON(savedTemplateJson, cvs.renderAll.bind(cvs));
+      return;
+    }
+
+    const doc = p10DocsCache.find(d => d.docNo === docNo);
+    if (!doc) return;
+
+    const baseTpl = savedTemplateJson || cvs.toJSON();
+    cvs.loadFromJSON(baseTpl, () => {
+      const typeThai = doc.type === 'BORROW' ? 'ยืมใช้งาน' : (doc.type === 'TRANSFER' ? 'โอนย้ายครุภัณฑ์' : 'ส่งคืนครุภัณฑ์');
+      const dateStr = new Date(doc.createdAt).toLocaleDateString('th-TH');
+      const dueStr = doc.dueDate ? new Date(doc.dueDate).toLocaleDateString('th-TH') : '-';
+
+      const itemsText = (doc.items || []).map((itemId, idx) => {
+        const no = typeof itemId === 'object' ? itemId.assetNo : itemId;
+        const asset = assetDataCache.find(a => a.assetNo === no) || {};
+        return `${idx + 1}. รหัส: ${no}  |  ${asset.description1 || 'ครุภัณฑ์ไปรษณีย์ไทย'}  (1 ${asset.unit || 'EA'})`;
+      }).join('\n');
+
+      let receiverSigCoords = null;
+      let senderSigCoords = null;
+      const objectsToRemove = [];
+
+      cvs.getObjects().forEach(obj => {
+        if (obj.type === 'i-text' || obj.type === 'text') {
+          let txt = obj.text || '';
+
+          if (txt.includes('{{receiverSignature}}')) {
+            receiverSigCoords = { left: obj.left, top: obj.top };
+            if (doc.receiverSignature) {
+              objectsToRemove.push(obj);
+              return;
+            } else {
+              txt = txt.replace(/\{\{receiverSignature\}\}/g, '');
+            }
+          }
+
+          if (txt.includes('{{senderSignature}}')) {
+            senderSigCoords = { left: obj.left, top: obj.top };
+            if (doc.senderSignature) {
+              objectsToRemove.push(obj);
+              return;
+            } else {
+              txt = txt.replace(/\{\{senderSignature\}\}/g, '');
+            }
+          }
+
+          txt = txt.replace(/\{\{docNo\}\}/g, doc.docNo || '')
+                   .replace(/\{\{date\}\}/g, dateStr)
+                   .replace(/\{\{dueDate\}\}/g, dueStr)
+                   .replace(/\{\{type\}\}/g, typeThai)
+                   .replace(/\{\{toAgency\}\}/g, doc.receiverSignerName || doc.toAgency || '-')
+                   .replace(/\{\{itemsTable\}\}/g, itemsText)
+                   .replace(/\{\{senderName\}\}/g, doc.senderName || doc.userEmail || 'เจ้าหน้าที่คลัง');
+          obj.set('text', txt);
+        }
+      });
+
+      objectsToRemove.forEach(o => cvs.remove(o));
+
+      if (doc.receiverSignature) {
+        const targetLeft = receiverSigCoords ? receiverSigCoords.left - 20 : 345;
+        const targetTop = receiverSigCoords ? receiverSigCoords.top - 25 : 640;
+        fabric.Image.fromURL(doc.receiverSignature, function(sigImg) {
+          sigImg.scaleToWidth(135);
+          if (sigImg.getScaledHeight() > 65) sigImg.scaleToHeight(65);
+          sigImg.set({ left: targetLeft, top: targetTop });
+          cvs.add(sigImg);
+          cvs.renderAll();
+        });
+      }
+
+      if (doc.senderSignature) {
+        const sLeft = senderSigCoords ? senderSigCoords.left - 20 : 75;
+        const sTop = senderSigCoords ? senderSigCoords.top - 25 : 640;
+        fabric.Image.fromURL(doc.senderSignature, function(sigImg) {
+          sigImg.scaleToWidth(135);
+          if (sigImg.getScaledHeight() > 65) sigImg.scaleToHeight(65);
+          sigImg.set({ left: sLeft, top: sTop });
+          cvs.add(sigImg);
+          cvs.renderAll();
+        });
+      }
+
+      cvs.renderAll();
+    });
+  }
+
+  function exportCanvasToPdf() {
+    const cvs = window.p10CanvasInstance;
+    if (!cvs) return;
+    cvs.discardActiveObject();
+    cvs.renderAll();
+
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF('p', 'pt', 'a4');
+    const imgData = cvs.toDataURL({ format: 'png', multiplier: 2 });
+    pdf.addImage(imgData, 'PNG', 0, 0, 595, 842);
+
+    const selDoc = document.getElementById('previewP10Select').value;
+    const safeName = selDoc ? selDoc.replace(/[^a-zA-Z0-9ก-๙]/g, '_') : 'Template';
+    pdf.save(`P10_${safeName}_ThailandPost.pdf`);
+  }
+</script>
