@@ -1,0 +1,103 @@
+/* EMS Pro - บริษัท ไปรษณีย์ไทย จำกัด (GitHub Pages Stylesheet) */
+:root {
+  --thpost-red: #ed1c24;
+  --thpost-red-dark: #c4121a;
+  --thpost-blue: #1d2088;
+  --bg-main: #f8fafc;
+  --card-bg: #ffffff;
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+  --border-color: #e2e8f0;
+}
+
+body {
+  font-family: 'Sarabun', sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+}
+
+.pro-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border-color);
+  box-shadow: 0 4px 12px -2px rgba(15, 23, 42, 0.04), 0 2px 4px -2px rgba(15, 23, 42, 0.02);
+  border-radius: 1rem;
+}
+
+.pro-input {
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  color: #0f172a;
+  transition: all 0.2s ease;
+}
+.pro-input:hover {
+  background: #ffffff;
+  border-color: #94a3b8;
+}
+.pro-input:focus {
+  background: #ffffff;
+  border-color: var(--thpost-red);
+  outline: none;
+  box-shadow: 0 0 0 3.5px rgba(237, 28, 36, 0.14);
+}
+
+input[type="password"]::-ms-reveal,
+input[type="password"]::-ms-clear {
+  display: none;
+}
+
+.sidebar-item {
+  color: #475569;
+  border-radius: 0.75rem;
+  transition: all 0.2s ease;
+}
+.sidebar-item:hover {
+  background-color: #fef2f2;
+  color: var(--thpost-red);
+}
+.sidebar-item.active {
+  background: linear-gradient(135deg, #ed1c24 0%, #c4121a 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(237, 28, 36, 0.25);
+}
+.sidebar-item.active i {
+  color: #ffffff !important;
+}
+
+.signature-pad-canvas {
+  touch-action: none;
+  cursor: crosshair;
+  background-color: #ffffff;
+  background-image: linear-gradient(to bottom, transparent 94%, #e2e8f0 95%);
+  background-size: 100% 36px;
+}
+
+.canvas-workspace {
+  background-color: #e2e8f0;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 16px 16px;
+}
+.canvas-container {
+  box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.12), 0 8px 10px -6px rgba(0, 0, 0, 0.08);
+  margin: 0 auto;
+  background: white;
+}
+
+@keyframes shakeX {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-6px); }
+  40%, 80% { transform: translateX(6px); }
+}
+.animate-shake {
+  animation: shakeX 0.35s ease-in-out;
+}
+
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+
+@media print {
+  body * { visibility: hidden; }
+  #printableQrArea, #printableQrArea * { visibility: visible; }
+  #printableQrArea { position: absolute; left: 0; top: 0; width: 100%; background: white; }
+}
